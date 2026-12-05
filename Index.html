@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Kharcha Tracker | Built with Codex</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f7f6;
+      color: #222;
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    h1 { text-align: center; color: #0f766e; margin-bottom: 5px; }
+    p.sub { text-align: center; color: #666; margin-top: 0; }
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      text-align: center;
+      gap: 10px;
+    }
+    .box {
+      flex: 1;
+      padding: 15px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .box h3 { margin: 0; font-size: 14px; color: #64748b; }
+    .box p { margin: 8px 0 0; font-size: 20px; font-weight: bold; }
+    .inc { color: #16a34a; }
+    .exp { color: #dc2626; }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    button {
+      background: #0f766e;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: #115e59; }
+    ul { list-style: none; padding: 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    .del-btn {
+      width: auto;
+      background: #ef4444;
+      padding: 5px 10px;
+      font-size: 12px;
+      margin: 0 0 0 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>💰 ਸਮਾਰਟ ਖਰਚਾ ਟਰੈਕਰ</h1>
+  <p class="sub">Smart Kharcha & Budget Tracker (Built with Codex)</p>
+
+  <div class="card summary">
+    <div class="box">
+      <h3>ਕੁੱਲ ਬਚਤ (Balance)</h3>
+      <p id="balance">₹0</p>
+    </div>
+    <div class="box">
+      <h3>ਕਮਾਈ (Income)</h3>
+      <p id="income" class="inc">₹0</p>
+    </div>
+    <div class="box">
+      <h3>ਖਰਚਾ (Expense)</h3>
+      <p id="expense" class="exp">₹0</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>ਨਵਾਂ ਹਿਸਾਬ ਜੋੜੋ (Add Entry)</h3>
+    <input type="text" id="desc" placeholder="ਵੇਰਵਾ (ਜਿਵੇਂ: ਦੁੱਧ, ਪੈਟਰੋਲ, ਤਨਖਾਹ)..." />
+    <input type="number" id="amount" placeholder="ਰਕਮ (₹ ਵਿੱਚ)" />
+    <select id="type">
+      <option value="expense">ਖਰਚਾ (Expense -)</option>
+      <option value="income">ਕਮਾਈ (Income +)</option>
+    </select>
+    <button onclick="addEntry()">ਜੋੜੋ (Add)</button>
+  </div>
+
+  <div class="card">
+    <h3>ਪੁਰਾਣਾ ਹਿਸਾਬ (History)</h3>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    let entries = JSON.parse(localStorage.getItem('kharchaData')) || [];
+
+    function updateUI() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      let inc = 0, exp = 0;
+
+      entries.forEach((item, index) => {
+        if (item.type === 'income') inc += item.amount;
+        else exp += item.amount;
+
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span><strong>${item.desc}</strong></span>
+          <span>
+            <strong class="${item.type === 'income' ? 'inc' : 'exp'}">
+              ${item.type === 'income' ? '+' : '-'}₹${item.amount}
+            </strong>
+            <button class="del-btn" onclick="deleteEntry(${index})">X</button>
+          </span>
+        `;
+        list.appendChild(li);
+      });
+
+      document.getElementById('income').innerText = '₹' + inc;
+      document.getElementById('expense').innerText = '₹' + exp;
+      document.getElementById('balance').innerText = '₹' + (inc - exp);
+      localStorage.setItem('kharchaData', JSON.stringify(entries));
+    }
+
+    function addEntry() {
+      const desc = document.getElementById('desc').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value);
+      const type = document.getElementById('type').value;
+
+      if (!desc || isNaN(amount) || amount <= 0) {
+        alert('ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਵੇਰਵਾ ਅਤੇ ਰਕਮ ਭਰੋ!');
+        return;
+      }
+
+      entries.unshift({ desc, amount, type });
+      document.getElementById('desc').value = '';
+      document.getElementById('amount').value = '';
+      updateUI();
+    }
+
+    function deleteEntry(index) {
+      entries.splice(index, 1);
+      updateUI();
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
