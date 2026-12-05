@@ -2,7 +2,8 @@
 
 A simple, fast, and mobile-friendly daily expense and budget tracking web application built for the **OpenAI Codex x GeeksforGeeks Challenge**. It supports both **Punjabi (ਪੰਜਾਬੀ)** and **English**, works offline, and lets users share instant expense summaries on WhatsApp.
 
-🔗 **Live App Link:** [Click Here to Open Smart Kharcha Tracker](https://github.io)
+🔗**Live App Link:** [Click Here to Open Smart Kharcha Tracker](https://github.io)
+
 
 ---
 
